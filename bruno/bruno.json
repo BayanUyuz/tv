@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "TV-Explorer API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
