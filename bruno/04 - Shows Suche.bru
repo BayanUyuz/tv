@@ -1,0 +1,15 @@
+meta {
+  name: 04 - Shows Suche (?q=breaking)
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:3000/shows?q=breaking
+  body: none
+  auth: none
+}
+
+params:query {
+  q: breaking
+}
