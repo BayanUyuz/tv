@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { connection } from "next/server";
 import { auth } from "@/lib/auth/server";
@@ -9,22 +8,18 @@ import { getWatchlist, removeFromWatchlist } from "../watchlist-store";
 async function removeShowAction(name: string) {
   "use server";
   const { data: session } = await auth.getSession();
-  if (!session?.user) {
-    redirect("/auth/sign-in");
-  }
+  if (!session?.user) return;
   await removeFromWatchlist(session.user.id, name);
   revalidatePath("/shows/watchlist");
 }
 
 async function WatchlistContent() {
   await connection();
+  // Route-Schutz übernimmt zentral proxy.ts – getSession() lädt hier nur noch die Nutzerdaten
   const { data: session } = await auth.getSession();
-  if (!session?.user) {
-    redirect("/auth/sign-in");
-  }
-
-  const items = await getWatchlist(session.user.id);
-  const displayName = session.user.name || session.user.email;
+  const user = session?.user;
+  const items = user ? await getWatchlist(user.id) : [];
+  const displayName = user?.name || user?.email || "Gast";
 
   return (
     <div className="space-y-6">

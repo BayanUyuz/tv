@@ -1,15 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { auth } from "@/lib/auth/server";
 
 async function ProfileContent() {
   await connection();
+  // Route-Schutz übernimmt zentral proxy.ts
   const { data: session } = await auth.getSession();
-  if (!session?.user) {
-    redirect("/auth/sign-in");
-  }
+  const user = session?.user;
 
   return (
     <section className="mx-auto max-w-lg rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
@@ -20,13 +18,13 @@ async function ProfileContent() {
         <div>
           <dt className="text-zinc-500">Name</dt>
           <dd className="font-medium text-zinc-900 dark:text-zinc-100">
-            {session.user.name || "—"}
+            {user?.name || "—"}
           </dd>
         </div>
         <div>
           <dt className="text-zinc-500">E-Mail</dt>
           <dd className="font-medium text-zinc-900 dark:text-zinc-100">
-            {session.user.email}
+            {user?.email || "—"}
           </dd>
         </div>
       </dl>
